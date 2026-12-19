@@ -5,7 +5,7 @@ import os
 from io import BytesIO
 from dotenv import load_dotenv
 load_dotenv()
-import fitz
+import pymupdf as fitz
 from sentence_transformers import SentenceTransformer, CrossEncoder
 
 
