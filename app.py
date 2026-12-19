@@ -231,7 +231,12 @@ if prompt := st.chat_input("Ask a question about your selected documents..."):
                     if token:
                         yield token
 
-            answer = st.write_stream(stream_tokens())
+            placeholder = st.empty()
+answer = ""
+for token in stream_tokens():
+    answer += token
+    placeholder.markdown(answer + "▌")
+placeholder.markdown(answer)
 
             with st.expander("Sources"):
                 for i, (chunk, source, score) in enumerate(zip(chunks, sources, scores)):
