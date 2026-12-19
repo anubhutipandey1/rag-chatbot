@@ -1,6 +1,6 @@
 streamlit
-numpy<2
-pyarrow>=15
+numpy>=2
+pyarrow>=19
 chromadb
 groq
 python-dotenv
