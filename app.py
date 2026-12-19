@@ -22,6 +22,13 @@ def get_chroma_client():
 
 
 st.set_page_config(page_title="RAG Chatbot", layout="wide")
+from importlib.metadata import version
+for pkg in ["streamlit", "numpy", "pyarrow", "torch", "chromadb",
+            "sentence-transformers", "groq", "PyMuPDF", "python-dotenv"]:
+    try:
+        st.sidebar.caption(f"{pkg}=={version(pkg)}")
+    except Exception:
+        st.sidebar.caption(f"{pkg}: not installed")
 
 st.markdown("""
     <div style="padding: 1rem 0 0.5rem 0;">
