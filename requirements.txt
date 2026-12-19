@@ -1,8 +1,9 @@
-streamlit
-numpy>=2
-pyarrow>=19
-chromadb
-groq
-python-dotenv
-PyMuPDF
-sentence-transformers
+streamlit==1.68.0
+numpy==2.4.6
+pyarrow==26.0.1
+torch==2.16.0
+chromadb==1.5.9
+sentence-transformers==6.3.0
+groq==1.7.0
+pymupdf==2.3
+python-dotenv==1.2.4
