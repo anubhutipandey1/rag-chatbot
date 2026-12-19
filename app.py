@@ -8,15 +8,18 @@ load_dotenv()
 import fitz
 from sentence_transformers import SentenceTransformer, CrossEncoder
 
+
 @st.cache_resource
 def load_models():
     embedder = SentenceTransformer("all-MiniLM-L6-v2")
     reranker = CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")
     return embedder, reranker
 
+
 @st.cache_resource
 def get_chroma_client():
     return chromadb.PersistentClient(path="./chroma_db")
+
 
 st.set_page_config(page_title="RAG Chatbot", layout="wide")
 
@@ -42,8 +45,10 @@ if "messages" not in st.session_state:
 if "uploaded_docs" not in st.session_state:
     st.session_state.uploaded_docs = []
 
+
 def get_collection_name(filename):
     return filename.replace(" ", "_").replace(".", "_").lower()
+
 
 def extract_text(uploaded_file):
     doc = fitz.open(stream=uploaded_file.read(), filetype="pdf")
@@ -51,6 +56,7 @@ def extract_text(uploaded_file):
     for page in doc:
         full_text += page.get_text()
     return full_text
+
 
 def chunk_text(text, chunk_size=200, overlap=30):
     words = text.split()
@@ -61,6 +67,7 @@ def chunk_text(text, chunk_size=200, overlap=30):
         chunks.append(chunk)
         i += chunk_size - overlap
     return chunks
+
 
 def ingest_document(uploaded_file):
     filename = uploaded_file.name
@@ -80,7 +87,7 @@ def ingest_document(uploaded_file):
         client = get_chroma_client()
         try:
             client.delete_collection(collection_name)
-        except:
+        except Exception:
             pass
         collection = client.create_collection(collection_name)
         collection.add(
@@ -91,6 +98,7 @@ def ingest_document(uploaded_file):
         )
 
     return collection_name, len(chunks)
+
 
 def retrieve_and_rerank(query, selected_docs, top_k_retrieve=3, top_k_rerank=3):
     embedder, reranker = load_models()
@@ -112,7 +120,7 @@ def retrieve_and_rerank(query, selected_docs, top_k_retrieve=3, top_k_rerank=3):
             chunks = results["documents"][0]
             all_chunks.extend(chunks)
             all_sources.extend([doc] * len(chunks))
-        except:
+        except Exception:
             pass
 
     if not all_chunks:
@@ -126,6 +134,7 @@ def retrieve_and_rerank(query, selected_docs, top_k_retrieve=3, top_k_rerank=3):
     top_sources = [source for chunk, source, score in scored[:top_k_rerank]]
 
     return top_chunks, top_sources, [s for _, _, s in scored[:top_k_rerank]]
+
 
 def generate_answer(query, chunks, sources):
     context_parts = []
@@ -152,6 +161,7 @@ Answer:"""
     )
 
     return stream
+
 
 with st.sidebar:
     st.header("Documents")
@@ -220,7 +230,7 @@ if prompt := st.chat_input("Ask a question about your selected documents..."):
         with st.chat_message("user"):
             st.write(prompt)
 
-               with st.chat_message("assistant"):
+        with st.chat_message("assistant"):
             with st.spinner("Thinking..."):
                 chunks, sources, scores = retrieve_and_rerank(prompt, selected_docs)
                 stream = generate_answer(prompt, chunks, sources)
